@@ -7,124 +7,146 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
     font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
-    background: #1e1e2e;
-    color: #e5e5ef;
-    padding: 32px 20px 48px;
+    background: #f2f3f7;
+    color: #33344a;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 36px 24px 56px;
   }
-  h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
-  .subtitle { color: #9a9ab0; font-size: 13px; margin-bottom: 28px; }
-  .screens { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; }
-  .screen-label { font-size: 14px; color: #8f8fa8; margin: 18px 0 8px; }
-  .screen-label b { color: #cdd6f4; }
+  header { text-align: center; margin-bottom: 32px; }
+  h1 { font-size: 22px; font-weight: 600; margin-bottom: 6px; color: #2a2b3d; }
+  .subtitle { color: #8a8ba0; font-size: 13px; }
+
+  .screens {
+    display: flex; gap: 36px; flex-wrap: wrap;
+    justify-content: center; align-items: flex-start;
+    width: 100%; max-width: 1080px;
+  }
+  .screen { display: flex; flex-direction: column; align-items: center; }
+  .screen-label { font-size: 14px; color: #7a7b92; margin-bottom: 10px; }
+  .screen-label b { color: #3d3e55; }
 
   /* 模拟窗口 */
   .window {
-    width: 380px;
-    background: #262637;
-    border: 1px solid #3a3a52;
+    width: 420px;
+    background: #ffffff;
+    border: 1px solid #e0e1ec;
     border-radius: 10px;
     overflow: hidden;
-    box-shadow: 0 12px 40px rgba(0,0,0,.45);
-    flex-shrink: 0;
+    box-shadow: 0 10px 32px rgba(60,60,100,.12);
   }
   .titlebar {
     height: 34px;
-    background: #1b1b28;
+    background: #eceef5;
     display: flex; align-items: center;
     padding: 0 12px;
-    font-size: 12px; color: #9a9ab0;
-    border-bottom: 1px solid #3a3a52;
+    font-size: 12px; color: #7a7b92;
+    border-bottom: 1px solid #e0e1ec;
     position: relative;
   }
   .titlebar .dots { position: absolute; right: 12px; display: flex; gap: 6px; }
   .titlebar .dots span { width: 10px; height: 10px; border-radius: 50%; display: block; }
-  .dot-min { background: #f9e2af; } .dot-max { background: #a6e3a1; } .dot-close { background: #f38ba8; }
+  .dot-min { background: #f5c76b; } .dot-max { background: #7bcf8e; } .dot-close { background: #f08080; }
 
   /* ===== 书架页 ===== */
   .toolbar {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 12px 14px;
+    padding: 12px 16px;
   }
-  .toolbar .title { font-size: 15px; font-weight: 600; color: #cdd6f4; }
+  .toolbar .title { font-size: 15px; font-weight: 600; color: #2a2b3d; }
   .btn {
-    background: #7aa2f7; color: #1a1b26;
+    background: #4a6cf7; color: #fff;
     border: none; border-radius: 6px;
     font-size: 12px; font-weight: 600;
-    padding: 6px 12px; cursor: pointer;
+    padding: 7px 14px; cursor: pointer;
   }
-  .btn.ghost { background: transparent; color: #7aa2f7; border: 1px solid #7aa2f7; }
   .shelf-grid {
     display: grid; grid-template-columns: repeat(3, 1fr);
-    gap: 14px; padding: 6px 14px 18px;
+    gap: 16px; padding: 6px 16px 20px;
   }
   .book { text-align: center; cursor: pointer; }
   .book .cover {
-    height: 110px; border-radius: 6px;
+    height: 118px; border-radius: 6px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 26px; margin-bottom: 6px;
-    border: 1px solid #3a3a52;
+    margin-bottom: 6px;
+    border: 1px solid #e4e5f0;
     writing-mode: vertical-rl;
     letter-spacing: 2px;
     font-size: 14px; font-weight: 600;
     padding: 8px;
+    box-shadow: 0 2px 6px rgba(60,60,100,.08);
   }
-  .c1 { background: linear-gradient(160deg,#3b4261,#2a3048); color:#a6e3a1; }
-  .c2 { background: linear-gradient(160deg,#51436b,#3a3050); color:#f9e2af; }
-  .c3 { background: linear-gradient(160deg,#2f4a55,#243844); color:#89dceb; }
-  .c4 { background: linear-gradient(160deg,#553f3f,#402f2f); color:#f38ba8; }
-  .book .name { font-size: 11px; color: #d5d5e8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .book .prog { font-size: 10px; color: #8f8fa8; margin-top: 2px; }
-  .book .bar { height: 3px; background: #3a3a52; border-radius: 2px; margin-top: 4px; overflow: hidden; }
-  .book .bar i { display: block; height: 100%; background: #7aa2f7; border-radius: 2px; }
-  .book.add .cover { background: transparent; border: 1.5px dashed #565670; color: #565670; font-size: 30px; writing-mode: horizontal-tb; letter-spacing: 0; }
+  .c1 { background: linear-gradient(160deg,#e8f5e9,#d4ead6); color:#2e7d32; }
+  .c2 { background: linear-gradient(160deg,#fff8e1,#f7ebc8); color:#b07d10; }
+  .c3 { background: linear-gradient(160deg,#e3f2fd,#d0e6f8); color:#1565c0; }
+  .c4 { background: linear-gradient(160deg,#fce4ec,#f6d3de); color:#c2185b; }
+  .book .name { font-size: 11px; color: #3d3e55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .book .prog { font-size: 10px; color: #8a8ba0; margin-top: 2px; }
+  .book .bar { height: 3px; background: #e8e9f2; border-radius: 2px; margin-top: 4px; overflow: hidden; }
+  .book .bar i { display: block; height: 100%; background: #4a6cf7; border-radius: 2px; }
+  .book.add .cover {
+    background: #fafbfd; border: 1.5px dashed #c5c7d8; color: #b0b2c5;
+    font-size: 30px; writing-mode: horizontal-tb; letter-spacing: 0;
+    box-shadow: none;
+  }
 
   /* ===== 阅读页 ===== */
   .reader-header {
     display: flex; align-items: center; gap: 10px;
-    padding: 10px 12px;
-    border-bottom: 1px solid #3a3a52;
+    padding: 10px 14px;
+    border-bottom: 1px solid #ececf4;
   }
-  .reader-header .back { color: #7aa2f7; font-size: 16px; cursor: pointer; }
-  .reader-header .chap { font-size: 13px; color: #cdd6f4; font-weight: 600; flex: 1; text-align: center; }
-  .reader-header .font-ctl { display: flex; gap: 4px; align-items: center; font-size: 11px; color: #9a9ab0; }
-  .reader-header .font-ctl span { border: 1px solid #565670; border-radius: 4px; padding: 2px 6px; cursor: pointer; }
+  .reader-header .back { color: #4a6cf7; font-size: 15px; cursor: pointer; }
+  .reader-header .chap { font-size: 13px; color: #2a2b3d; font-weight: 600; flex: 1; text-align: center; }
+  .reader-header .font-ctl { display: flex; gap: 4px; align-items: center; font-size: 11px; color: #8a8ba0; }
+  .reader-header .font-ctl span { border: 1px solid #c5c7d8; border-radius: 4px; padding: 2px 7px; cursor: pointer; background: #fafbfd; }
   .reader-body {
-    padding: 16px 18px;
+    padding: 18px 22px;
     font-size: 13.5px; line-height: 2.0;
-    color: #d8d8e8;
+    color: #3a3b4e;
     height: 340px; overflow: hidden;
     position: relative;
+    background: #fffdf8;
   }
   .reader-body p { margin-bottom: 12px; text-indent: 2em; }
   .reader-body::after {
     content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 60px;
-    background: linear-gradient(transparent, #262637);
+    background: linear-gradient(transparent, #fffdf8);
   }
   .reader-footer {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 14px;
-    border-top: 1px solid #3a3a52;
-    font-size: 12px; color: #9a9ab0;
+    padding: 10px 16px;
+    border-top: 1px solid #ececf4;
+    font-size: 12px; color: #8a8ba0;
   }
-  .reader-footer .nav { color: #7aa2f7; cursor: pointer; }
-  .progress-line { height: 3px; background: #3a3a52; }
-  .progress-line i { display: block; height: 100%; width: 32%; background: #7aa2f7; }
+  .reader-footer .nav { color: #4a6cf7; cursor: pointer; }
+  .progress-line { height: 3px; background: #ececf4; }
+  .progress-line i { display: block; height: 100%; width: 32%; background: #4a6cf7; }
 
-  .notes { margin-top: 30px; max-width: 790px; font-size: 13px; color: #b0b0c8; line-height: 1.9; }
-  .notes h2 { font-size: 15px; color: #cdd6f4; margin-bottom: 8px; }
+  .notes {
+    margin-top: 36px; width: 100%; max-width: 880px;
+    background: #ffffff; border: 1px solid #e0e1ec; border-radius: 10px;
+    padding: 20px 24px;
+    font-size: 13px; color: #55566e; line-height: 1.9;
+  }
+  .notes h2 { font-size: 15px; color: #2a2b3d; margin-bottom: 8px; }
   .notes li { margin-left: 20px; }
-  .notes code { background: #313148; padding: 1px 6px; border-radius: 4px; font-size: 12px; color: #a6e3a1; }
+  .notes code { background: #eef0fa; padding: 1px 6px; border-radius: 4px; font-size: 12px; color: #4a6cf7; }
 </style>
 </head>
 <body>
 
-<h1>建伟小说阅读器 · MVP 界面 Demo</h1>
-<div class="subtitle">静态示意稿：左为「书架页」，右为「阅读页」，点击书架中的书即切换到阅读页</div>
+<header>
+  <h1>建伟小说阅读器 · MVP 界面 Demo</h1>
+  <div class="subtitle">静态示意稿：左为「书架页」，右为「阅读页」，点击书架中的书即切换到阅读页</div>
+</header>
 
 <div class="screens">
 
   <!-- 书架页 -->
-  <div>
+  <div class="screen">
     <div class="screen-label"><b>页面 1 · 书架</b>（启动后的首页）</div>
     <div class="window">
       <div class="titlebar">建伟小说阅读器
@@ -168,7 +190,7 @@
   </div>
 
   <!-- 阅读页 -->
-  <div>
+  <div class="screen">
     <div class="screen-label"><b>页面 2 · 阅读器</b>（点开书籍后）</div>
     <div class="window">
       <div class="titlebar">雪中悍刀行
