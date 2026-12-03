@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>建伟小说阅读器 · 界面 Demo</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: #1e1e2e;
+    color: #e5e5ef;
+    padding: 32px 20px 48px;
+  }
+  h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+  .subtitle { color: #9a9ab0; font-size: 13px; margin-bottom: 28px; }
+  .screens { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; }
+  .screen-label { font-size: 14px; color: #8f8fa8; margin: 18px 0 8px; }
+  .screen-label b { color: #cdd6f4; }
+
+  /* 模拟窗口 */
+  .window {
+    width: 380px;
+    background: #262637;
+    border: 1px solid #3a3a52;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,.45);
+    flex-shrink: 0;
+  }
+  .titlebar {
+    height: 34px;
+    background: #1b1b28;
+    display: flex; align-items: center;
+    padding: 0 12px;
+    font-size: 12px; color: #9a9ab0;
+    border-bottom: 1px solid #3a3a52;
+    position: relative;
+  }
+  .titlebar .dots { position: absolute; right: 12px; display: flex; gap: 6px; }
+  .titlebar .dots span { width: 10px; height: 10px; border-radius: 50%; display: block; }
+  .dot-min { background: #f9e2af; } .dot-max { background: #a6e3a1; } .dot-close { background: #f38ba8; }
+
+  /* ===== 书架页 ===== */
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px;
+  }
+  .toolbar .title { font-size: 15px; font-weight: 600; color: #cdd6f4; }
+  .btn {
+    background: #7aa2f7; color: #1a1b26;
+    border: none; border-radius: 6px;
+    font-size: 12px; font-weight: 600;
+    padding: 6px 12px; cursor: pointer;
+  }
+  .btn.ghost { background: transparent; color: #7aa2f7; border: 1px solid #7aa2f7; }
+  .shelf-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 14px; padding: 6px 14px 18px;
+  }
+  .book { text-align: center; cursor: pointer; }
+  .book .cover {
+    height: 110px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; margin-bottom: 6px;
+    border: 1px solid #3a3a52;
+    writing-mode: vertical-rl;
+    letter-spacing: 2px;
+    font-size: 14px; font-weight: 600;
+    padding: 8px;
+  }
+  .c1 { background: linear-gradient(160deg,#3b4261,#2a3048); color:#a6e3a1; }
+  .c2 { background: linear-gradient(160deg,#51436b,#3a3050); color:#f9e2af; }
+  .c3 { background: linear-gradient(160deg,#2f4a55,#243844); color:#89dceb; }
+  .c4 { background: linear-gradient(160deg,#553f3f,#402f2f); color:#f38ba8; }
+  .book .name { font-size: 11px; color: #d5d5e8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .book .prog { font-size: 10px; color: #8f8fa8; margin-top: 2px; }
+  .book .bar { height: 3px; background: #3a3a52; border-radius: 2px; margin-top: 4px; overflow: hidden; }
+  .book .bar i { display: block; height: 100%; background: #7aa2f7; border-radius: 2px; }
+  .book.add .cover { background: transparent; border: 1.5px dashed #565670; color: #565670; font-size: 30px; writing-mode: horizontal-tb; letter-spacing: 0; }
+
+  /* ===== 阅读页 ===== */
+  .reader-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #3a3a52;
+  }
+  .reader-header .back { color: #7aa2f7; font-size: 16px; cursor: pointer; }
+  .reader-header .chap { font-size: 13px; color: #cdd6f4; font-weight: 600; flex: 1; text-align: center; }
+  .reader-header .font-ctl { display: flex; gap: 4px; align-items: center; font-size: 11px; color: #9a9ab0; }
+  .reader-header .font-ctl span { border: 1px solid #565670; border-radius: 4px; padding: 2px 6px; cursor: pointer; }
+  .reader-body {
+    padding: 16px 18px;
+    font-size: 13.5px; line-height: 2.0;
+    color: #d8d8e8;
+    height: 340px; overflow: hidden;
+    position: relative;
+  }
+  .reader-body p { margin-bottom: 12px; text-indent: 2em; }
+  .reader-body::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 60px;
+    background: linear-gradient(transparent, #262637);
+  }
+  .reader-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px;
+    border-top: 1px solid #3a3a52;
+    font-size: 12px; color: #9a9ab0;
+  }
+  .reader-footer .nav { color: #7aa2f7; cursor: pointer; }
+  .progress-line { height: 3px; background: #3a3a52; }
+  .progress-line i { display: block; height: 100%; width: 32%; background: #7aa2f7; }
+
+  .notes { margin-top: 30px; max-width: 790px; font-size: 13px; color: #b0b0c8; line-height: 1.9; }
+  .notes h2 { font-size: 15px; color: #cdd6f4; margin-bottom: 8px; }
+  .notes li { margin-left: 20px; }
+  .notes code { background: #313148; padding: 1px 6px; border-radius: 4px; font-size: 12px; color: #a6e3a1; }
+</style>
+</head>
+<body>
+
+<h1>建伟小说阅读器 · MVP 界面 Demo</h1>
+<div class="subtitle">静态示意稿：左为「书架页」，右为「阅读页」，点击书架中的书即切换到阅读页</div>
+
+<div class="screens">
+
+  <!-- 书架页 -->
+  <div>
+    <div class="screen-label"><b>页面 1 · 书架</b>（启动后的首页）</div>
+    <div class="window">
+      <div class="titlebar">建伟小说阅读器
+        <div class="dots"><span class="dot-min"></span><span class="dot-max"></span><span class="dot-close"></span></div>
+      </div>
+      <div class="toolbar">
+        <span class="title">📚 我的书架</span>
+        <button class="btn">＋ 导入书籍</button>
+      </div>
+      <div class="shelf-grid">
+        <div class="book">
+          <div class="cover c1">雪中悍刀行</div>
+          <div class="name">雪中悍刀行</div>
+          <div class="prog">读至 32%</div>
+          <div class="bar"><i style="width:32%"></i></div>
+        </div>
+        <div class="book">
+          <div class="cover c2">庆余年</div>
+          <div class="name">庆余年</div>
+          <div class="prog">读至 8%</div>
+          <div class="bar"><i style="width:8%"></i></div>
+        </div>
+        <div class="book">
+          <div class="cover c3">诡秘之主</div>
+          <div class="name">诡秘之主</div>
+          <div class="prog">读至 67%</div>
+          <div class="bar"><i style="width:67%"></i></div>
+        </div>
+        <div class="book">
+          <div class="cover c4">三体</div>
+          <div class="name">三体</div>
+          <div class="prog">未开始</div>
+          <div class="bar"><i style="width:0%"></i></div>
+        </div>
+        <div class="book add">
+          <div class="cover">＋</div>
+          <div class="name">导入 TXT</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 阅读页 -->
+  <div>
+    <div class="screen-label"><b>页面 2 · 阅读器</b>（点开书籍后）</div>
+    <div class="window">
+      <div class="titlebar">雪中悍刀行
+        <div class="dots"><span class="dot-min"></span><span class="dot-max"></span><span class="dot-close"></span></div>
+      </div>
+      <div class="reader-header">
+        <span class="back">‹ 返回</span>
+        <span class="chap">第 128 章 · 一剑仙人跪</span>
+        <span class="font-ctl"><span>A−</span><span>A＋</span></span>
+      </div>
+      <div class="progress-line"><i></i></div>
+      <div class="reader-body">
+        <p>徐凤年站在城头，望着远处官道上那一骑绝尘，手里拎着那柄已经陪了他许多年的绣冬刀，刀不出鞘，只是轻轻敲了敲城墙垛口。</p>
+        <p>风很大，吹得他身上那件狐裘猎猎作响。老黄牵着马站在他身后，咧嘴一笑，露出那口标志性的缺牙：“少爷，真要追上去？”</p>
+        <p>“追。”徐凤年只说了一个字，翻身上马。</p>
+        <p>马蹄声碎，踏起一路黄尘。这一去，便是江湖。</p>
+        <p>城楼下的老卒眯着眼，看着那个背影消失在官道尽头，喃喃道：“这一剑，怕是要跪仙人了……”</p>
+      </div>
+      <div class="reader-footer">
+        <span class="nav">‹ 上一章</span>
+        <span>本章 32% · 全书 32%</span>
+        <span class="nav">下一章 ›</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="notes">
+  <h2>交互说明（对应开发文档）</h2>
+  <ul>
+    <li>「＋ 导入书籍」弹出文件选择框（<code>QFileDialog</code>），选择 TXT 后自动探测编码、切分章节并入库</li>
+    <li>书架每本书显示进度条和「读至 xx%」，数据来自 <code>progress</code> 表</li>
+    <li>阅读页顶部 <code>A− / A＋</code> 调字号；底部「上一章 / 下一章」按章节切换，避免整本渲染卡顿</li>
+    <li>关闭程序时记录「章节号 + 滚动位置」，下次打开自动回到该处</li>
+  </ul>
+</div>
+
+</body>
+</html>
