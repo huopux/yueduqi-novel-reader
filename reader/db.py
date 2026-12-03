@@ -42,13 +42,16 @@ def default_db_path():
     return os.path.join(base, APP_DIR_NAME, DB_NAME)
 
 
-def connect(db_path=None):
-    """打开（必要时创建）数据库并确保表结构存在。"""
+def connect(db_path=None, check_same_thread=True):
+    """打开（必要时创建）数据库并确保表结构存在。
+
+    check_same_thread=False 供 Web 服务使用（FastAPI 在线程池里跑接口）。
+    """
     if db_path is None:
         db_path = default_db_path()
     if db_path != ":memory:":
         os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path, check_same_thread=check_same_thread)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     init_db(conn)
