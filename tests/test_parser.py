@@ -1,5 +1,7 @@
 """parser 层测试：编码探测与章节切分。覆盖 UTF-8 / UTF-8-BOM / GBK 三种编码。"""
 
+import pytest
+
 from reader import parser
 
 
@@ -58,3 +60,102 @@ class TestParseTxt:
         title, chapters = parser.parse_txt(str(p))
         assert title == "我的小说"
         assert chapters == [("第一章 开头", "你好")]
+
+
+# ---------- EPUB ----------
+
+import zipfile
+
+
+def _make_epub(path, title="测试EPUB", chapters=None):
+    """造一个最小合法的 EPUB：container.xml + content.opf + 每章一个 xhtml。"""
+    chapters = chapters if chapters is not None else [
+        ("第一章 开始", "<p>第一段。</p><p>第二段。</p>"),
+        ("第二章 继续", "<p>第二章内容。</p>"),
+    ]
+    manifest_items = "".join(
+        f'<item id="ch{i}" href="text/ch{i}.xhtml" media-type="application/xhtml+xml"/>'
+        for i in range(len(chapters))
+    )
+    spine_items = "".join(f'<itemref idref="ch{i}"/>' for i in range(len(chapters)))
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr(
+            "META-INF/container.xml",
+            '<?xml version="1.0"?>'
+            '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container">'
+            '<rootfiles><rootfile full-path="OEBPS/content.opf" '
+            'media-type="application/oebps-package+xml"/></rootfiles></container>',
+        )
+        z.writestr(
+            "OEBPS/content.opf",
+            '<?xml version="1.0"?>'
+            '<package xmlns="http://www.idpf.org/2007/opf">'
+            f'<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">'
+            f"<dc:title>{title}</dc:title></metadata>"
+            f"<manifest>{manifest_items}</manifest>"
+            f"<spine>{spine_items}</spine></package>",
+        )
+        for i, (heading, body) in enumerate(chapters):
+            z.writestr(
+                f"OEBPS/text/ch{i}.xhtml",
+                f"<html><head><title>{heading}</title></head>"
+                f"<body><h1>{heading}</h1>{body}</body></html>",
+            )
+
+
+class TestParseEpub:
+    def test_parse_basic(self, tmp_path):
+        p = tmp_path / "书.epub"
+        _make_epub(str(p))
+        title, chapters = parser.parse_epub(str(p))
+        assert title == "测试EPUB"
+        assert [t for t, _ in chapters] == ["第一章 开始", "第二章 继续"]
+        assert "第一段。" in chapters[0][1]
+        assert "<p>" not in chapters[0][1]  # HTML 标签已被剥离
+
+    def test_paragraphs_become_linebreaks(self, tmp_path):
+        p = tmp_path / "书.epub"
+        _make_epub(str(p))
+        _, chapters = parser.parse_epub(str(p))
+        assert "第一段。\n" in chapters[0][1]  # 两个 <p> 之间有换行
+
+    def test_fallback_title_from_filename(self, tmp_path):
+        p = tmp_path / "无名.epub"
+        _make_epub(str(p), title="")
+        title, _ = parser.parse_epub(str(p))
+        assert title == "无名"
+
+    def test_missing_heading_uses_seq(self, tmp_path):
+        p = tmp_path / "无标题.epub"
+        with zipfile.ZipFile(str(p), "w") as z:
+            z.writestr(
+                "META-INF/container.xml",
+                '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container">'
+                '<rootfiles><rootfile full-path="content.opf"/></rootfiles></container>',
+            )
+            z.writestr(
+                "content.opf",
+                '<package xmlns="http://www.idpf.org/2007/opf">'
+                '<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">'
+                "<dc:title>无标题</dc:title></metadata>"
+                '<manifest><item id="a" href="a.xhtml" '
+                'media-type="application/xhtml+xml"/></manifest>'
+                '<spine><itemref idref="a"/></spine></package>',
+            )
+            z.writestr("a.xhtml", "<html><body><p>只有正文没有标题</p></body></html>")
+        _, chapters = parser.parse_epub(str(p))
+        assert chapters[0][0] == "第 1 节"
+
+    def test_empty_epub_raises(self, tmp_path):
+        p = tmp_path / "空.epub"
+        _make_epub(str(p), chapters=[])
+        with pytest.raises(ValueError):
+            parser.parse_epub(str(p))
+
+    def test_parse_file_dispatch(self, tmp_path):
+        epub = tmp_path / "书.epub"
+        _make_epub(str(epub))
+        assert parser.parse_file(str(epub))[0] == "测试EPUB"
+        txt = tmp_path / "书.txt"
+        txt.write_bytes("第一章 好\n内容".encode("utf-8"))
+        assert parser.parse_file(str(txt))[1][0][0] == "第一章 好"
