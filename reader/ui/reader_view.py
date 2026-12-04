@@ -45,7 +45,7 @@ class ReaderPage(QWidget):
         font_up.setObjectName("fontBtn")
         font_down.clicked.connect(lambda: self._change_font(-1))
         font_up.clicked.connect(lambda: self._change_font(1))
-        night_btn = QPushButton("🌙")
+        night_btn = QPushButton("夜间")
         night_btn.setObjectName("fontBtn")
         night_btn.setToolTip("切换夜间模式")
         night_btn.clicked.connect(self.night_clicked)

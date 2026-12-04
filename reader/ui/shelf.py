@@ -57,9 +57,9 @@ class ShelfPage(QWidget):
         super().__init__(parent)
 
         toolbar = QHBoxLayout()
-        title = QLabel("📚 我的书架")
+        title = QLabel("我的书架")
         title.setObjectName("shelfTitle")
-        night_btn = QPushButton("🌙")
+        night_btn = QPushButton("夜间")
         night_btn.setObjectName("fontBtn")
         night_btn.setToolTip("切换夜间模式")
         night_btn.clicked.connect(self.night_clicked)

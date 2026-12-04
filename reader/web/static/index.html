@@ -108,11 +108,11 @@
 
 <div class="topbar">
   <span id="backBtn" class="hidden btn-link" style="font-size:15px">‹ 书架</span>
-  <span class="brand">📚 建伟小说阅读器</span>
+  <span class="brand">建伟小说阅读器</span>
   <span id="chapterTopTitle" style="color:#8a8ba0;font-size:13px"></span>
   <span class="spacer"></span>
   <button id="tocBtn" class="btn-link hidden">目录</button>
-  <button id="nightBtn" class="btn-link" title="切换夜间模式">🌙</button>
+  <button id="nightBtn" class="btn-link" title="切换夜间模式">夜间</button>
   <span id="fontCtl" class="hidden">
     <button class="btn-font" id="fontDown">A−</button>
     <button class="btn-font" id="fontUp">A＋</button>
@@ -280,12 +280,12 @@ $("importBtn").onclick = () => $("fileInput").click();
 // 夜间模式：localStorage 记住选择，刷新/重开都保留
 if (localStorage.getItem("reader.theme") === "night") {
   document.body.classList.add("night");
-  $("nightBtn").textContent = "☀️";
+  $("nightBtn").textContent = "日间";
 }
 $("nightBtn").onclick = () => {
   const night = document.body.classList.toggle("night");
   localStorage.setItem("reader.theme", night ? "night" : "light");
-  $("nightBtn").textContent = night ? "☀️" : "🌙";
+  $("nightBtn").textContent = night ? "日间" : "夜间";
 };
 $("fileInput").onchange = async e => {
   for (const f of e.target.files) {
