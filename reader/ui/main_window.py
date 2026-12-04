@@ -1,5 +1,7 @@
 """主窗口：书架页与阅读页的切换（QStackedWidget），导入书籍，关闭时保存进度。"""
 
+import os
+
 from PySide6.QtWidgets import QFileDialog, QMainWindow, QMessageBox, QStackedWidget
 
 from reader import parser, repo
@@ -29,6 +31,29 @@ QPlainTextEdit {
 }
 """
 
+NIGHT_STYLESHEET = """
+QMainWindow, QWidget { background: #15151f; color: #d5d5e5; font-family: "Microsoft YaHei"; }
+#shelfTitle { font-size: 18px; font-weight: bold; color: #ececf4; }
+#primaryBtn {
+    background: #7c92ff; color: #15151f; border: none; border-radius: 6px;
+    padding: 8px 16px; font-size: 13px; font-weight: bold;
+}
+#primaryBtn:hover { background: #96abff; }
+#linkBtn { color: #7c92ff; border: none; font-size: 13px; padding: 6px 10px; }
+#linkBtn:hover { text-decoration: underline; }
+#fontBtn {
+    border: 1px solid #363648; border-radius: 4px; background: #2b2b3d;
+    padding: 4px 10px; color: #b0b0c5;
+}
+#chapterTitle { font-size: 14px; font-weight: bold; color: #ececf4; }
+#hintLabel { color: #8a8aa0; font-size: 12px; }
+QListWidget { background: #22222f; border: 1px solid #363648; border-radius: 8px; }
+QPlainTextEdit {
+    background: #1d1d2a; border: 1px solid #363648; border-radius: 8px;
+    padding: 12px; line-height: 1.8; color: #d5d5e5;
+}
+"""
+
 
 class MainWindow(QMainWindow):
     def __init__(self, conn, parent=None):
@@ -47,8 +72,15 @@ class MainWindow(QMainWindow):
 
         self.shelf.import_clicked.connect(self.import_book)
         self.shelf.open_book.connect(self.open_book)
+        self.shelf.night_clicked.connect(self.toggle_theme)
+        self.reader.night_clicked.connect(self.toggle_theme)
 
+        self.night_mode = False
         self.refresh_shelf()
+
+    def toggle_theme(self):
+        self.night_mode = not self.night_mode
+        self.setStyleSheet(NIGHT_STYLESHEET if self.night_mode else STYLESHEET)
 
     # ---------- 页面切换 ----------
 
@@ -71,16 +103,24 @@ class MainWindow(QMainWindow):
 
     def import_book(self):
         paths, _ = QFileDialog.getOpenFileNames(
-            self, "导入书籍", "", "文本文件 (*.txt)"
+            self, "导入书籍", "", "电子书 (*.txt *.epub)"
         )
         if not paths:
             return
+        imported, failed = 0, []
         for path in paths:
-            title, chapters = parser.parse_txt(path)
-            book_id = repo.add_book(self.conn, title, path)
-            repo.add_chapters(self.conn, book_id, chapters)
+            try:
+                title, chapters = parser.parse_file(path)
+                book_id = repo.add_book(self.conn, title, path)
+                repo.add_chapters(self.conn, book_id, chapters)
+                imported += 1
+            except Exception as e:  # 单个文件失败不拖垮整批导入
+                failed.append(f"{os.path.basename(path)}：{e}")
         self.refresh_shelf()
-        QMessageBox.information(self, "导入完成", f"成功导入 {len(paths)} 本书。")
+        msg = f"成功导入 {imported} 本书。"
+        if failed:
+            msg += "\n\n以下文件失败：\n" + "\n".join(failed)
+        QMessageBox.information(self, "导入完成", msg)
 
     # ---------- 退出 ----------
 

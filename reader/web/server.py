@@ -60,10 +60,8 @@ def create_app(db_path=None):
         raw = await file.read()
         if not raw:
             raise HTTPException(status_code=400, detail="文件为空")
-        text = parser.decode_bytes(raw)
         filename = fix_filename(file.filename or "未命名.txt")
-        title = os.path.splitext(os.path.basename(filename))[0]
-        chapters = parser.split_chapters(text)
+        title, chapters = parser.parse_bytes(filename, raw)
         with lock:
             book_id = repo.add_book(conn, title, filename)
             repo.add_chapters(conn, book_id, chapters)

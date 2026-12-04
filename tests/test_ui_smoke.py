@@ -94,3 +94,13 @@ class TestReader:
         conn2 = connect(str(tmp_path / "test.db"))
         assert repo.get_progress(conn2, bid)["chapter_seq"] == 1
         conn2.close()
+
+    def test_toggle_theme(self, window):
+        from reader.ui.main_window import NIGHT_STYLESHEET, STYLESHEET
+
+        assert window.night_mode is False
+        window.toggle_theme()
+        assert window.night_mode is True
+        assert window.styleSheet() == NIGHT_STYLESHEET
+        window.toggle_theme()
+        assert window.styleSheet() == STYLESHEET

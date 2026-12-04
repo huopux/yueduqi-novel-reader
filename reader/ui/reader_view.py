@@ -1,5 +1,6 @@
 """阅读页：按章节显示正文，支持上一章/下一章、字号调节、进度保存。"""
 
+from PySide6.QtCore import Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
     QHBoxLayout,
@@ -19,6 +20,8 @@ FONT_SIZE_DEFAULT = 14
 
 class ReaderPage(QWidget):
     """信号：back_clicked()（返回书架前主窗口会先保存进度）。"""
+
+    night_clicked = Signal()
 
     def __init__(self, conn, on_back, parent=None):
         super().__init__(parent)
@@ -42,6 +45,10 @@ class ReaderPage(QWidget):
         font_up.setObjectName("fontBtn")
         font_down.clicked.connect(lambda: self._change_font(-1))
         font_up.clicked.connect(lambda: self._change_font(1))
+        night_btn = QPushButton("🌙")
+        night_btn.setObjectName("fontBtn")
+        night_btn.setToolTip("切换夜间模式")
+        night_btn.clicked.connect(self.night_clicked)
 
         header = QHBoxLayout()
         header.addWidget(back_btn)
@@ -50,6 +57,7 @@ class ReaderPage(QWidget):
         header.addStretch()
         header.addWidget(font_down)
         header.addWidget(font_up)
+        header.addWidget(night_btn)
 
         # 正文
         self.text = QPlainTextEdit()

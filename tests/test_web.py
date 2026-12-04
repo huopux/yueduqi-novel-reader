@@ -103,3 +103,27 @@ class TestPage:
         res = client.get("/")
         assert res.status_code == 200
         assert "建伟小说阅读器" in res.text
+
+    def test_index_has_night_mode(self, client):
+        html = client.get("/").text
+        assert "body.night" in html
+        assert "reader.theme" in html
+
+
+class TestEpubImport:
+    def test_upload_epub(self, client, tmp_path):
+        from test_parser import _make_epub
+
+        epub_path = tmp_path / "上传.epub"
+        _make_epub(str(epub_path), title="上传的EPUB")
+        res = client.post(
+            "/api/books",
+            files={"file": ("上传.epub", epub_path.read_bytes(),
+                            "application/epub+zip")},
+        )
+        assert res.status_code == 201
+        data = res.json()
+        assert data["title"] == "上传的EPUB"
+        assert data["chapter_count"] == 2
+        ch = client.get(f"/api/books/{data['id']}/chapters/0").json()
+        assert "第一段。" in ch["content"]

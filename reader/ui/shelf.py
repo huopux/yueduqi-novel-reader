@@ -51,6 +51,7 @@ class ShelfPage(QWidget):
 
     open_book = Signal(int)
     import_clicked = Signal()
+    night_clicked = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -58,11 +59,16 @@ class ShelfPage(QWidget):
         toolbar = QHBoxLayout()
         title = QLabel("📚 我的书架")
         title.setObjectName("shelfTitle")
+        night_btn = QPushButton("🌙")
+        night_btn.setObjectName("fontBtn")
+        night_btn.setToolTip("切换夜间模式")
+        night_btn.clicked.connect(self.night_clicked)
         import_btn = QPushButton("＋ 导入书籍")
         import_btn.setObjectName("primaryBtn")
         import_btn.clicked.connect(self.import_clicked)
         toolbar.addWidget(title)
         toolbar.addStretch()
+        toolbar.addWidget(night_btn)
         toolbar.addWidget(import_btn)
 
         self.list = QListWidget()
