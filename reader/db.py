@@ -1,6 +1,6 @@
 """数据库连接与建表。
 
-数据库文件默认放用户目录 AppData\\Local\\建伟小说阅读器\\reader.db，
+数据库文件默认放用户目录 AppData\\Local\\阅读器\\reader.db，
 测试时传入临时路径即可，与真实数据隔离。
 """
 
@@ -32,14 +32,23 @@ CREATE TABLE IF NOT EXISTS progress (
 );
 """
 
-APP_DIR_NAME = "建伟小说阅读器"
+APP_DIR_NAME = "阅读器"
+OLD_APP_DIR_NAME = "建伟小说阅读器"  # 改名前的数据目录，用于迁移
 DB_NAME = "reader.db"
 
 
 def default_db_path():
-    """真实运行时的数据库路径：%LOCALAPPDATA%\\建伟小说阅读器\\reader.db"""
+    """真实运行时的数据库路径：%LOCALAPPDATA%\\阅读器\\reader.db
+
+    若旧目录（建伟小说阅读器）里已有数据库而新目录没有，自动搬过来。
+    """
     base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
-    return os.path.join(base, APP_DIR_NAME, DB_NAME)
+    new_db = os.path.join(base, APP_DIR_NAME, DB_NAME)
+    old_db = os.path.join(base, OLD_APP_DIR_NAME, DB_NAME)
+    if not os.path.exists(new_db) and os.path.exists(old_db):
+        os.makedirs(os.path.dirname(new_db), exist_ok=True)
+        os.replace(old_db, new_db)
+    return new_db
 
 
 def connect(db_path=None, check_same_thread=True):

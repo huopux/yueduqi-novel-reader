@@ -102,7 +102,7 @@ class TestPage:
     def test_index_served(self, client):
         res = client.get("/")
         assert res.status_code == 200
-        assert "建伟小说阅读器" in res.text
+        assert "阅读器" in res.text
 
     def test_index_has_night_mode(self, client):
         html = client.get("/").text

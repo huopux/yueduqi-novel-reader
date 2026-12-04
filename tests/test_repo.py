@@ -2,8 +2,8 @@
 
 import pytest
 
-from reader.db import connect
 from reader import repo
+from reader.db import connect, default_db_path
 
 
 @pytest.fixture()
@@ -85,3 +85,36 @@ class TestProgress:
         p = repo.get_progress(conn, book_id)
         assert p["chapter_seq"] == 1
         assert p["scroll_pos"] == 88
+
+
+class TestDbPathMigration:
+    def test_old_dir_db_migrated(self, tmp_path, monkeypatch):
+        """改名前的旧数据目录（建伟小说阅读器）应自动搬到新目录（阅读器）。"""
+        import os
+
+        monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+        old_db = tmp_path / "建伟小说阅读器" / "reader.db"
+        old_db.parent.mkdir(parents=True)
+        old_db.write_bytes(b"fake-db")
+
+        path = default_db_path()
+        assert path == str(tmp_path / "阅读器" / "reader.db")
+        assert os.path.exists(path)
+        assert not old_db.exists()
+
+    def test_new_dir_wins_when_both_exist(self, tmp_path, monkeypatch):
+        """新旧目录都有库时，不动旧文件，直接用新目录。"""
+        import os
+
+        monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+        old_db = tmp_path / "建伟小说阅读器" / "reader.db"
+        old_db.parent.mkdir(parents=True)
+        old_db.write_bytes(b"old")
+        new_db = tmp_path / "阅读器" / "reader.db"
+        new_db.parent.mkdir(parents=True)
+        new_db.write_bytes(b"new")
+
+        path = default_db_path()
+        assert path == str(new_db)
+        assert old_db.exists()  # 旧文件保留不动
+        assert open(path, "rb").read() == b"new"

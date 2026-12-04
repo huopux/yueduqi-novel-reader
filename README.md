@@ -1,4 +1,4 @@
-# 建伟小说阅读器（yueduqi-novel-reader）
+# 阅读器（yueduqi-novel-reader）
 
 一个用 Python 写的本地小说阅读器，支持 **桌面端** 和 **网页端** 两种形态，共用同一套核心代码和同一个本地数据库。
 
@@ -38,7 +38,7 @@ py -3.10 -m venv .venv
 .venv\Scripts\python.exe -m pytest tests/ -q   # 50 个测试
 ```
 
-数据存放在 `%LOCALAPPDATA%\建伟小说阅读器\reader.db`，与代码目录分离，升级代码不影响书库。
+数据存放在 `%LOCALAPPDATA%\阅读器\reader.db`，与代码目录分离，升级代码不影响书库。
 
 ## 技术栈与架构
 

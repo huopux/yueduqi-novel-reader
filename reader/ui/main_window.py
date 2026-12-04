@@ -59,7 +59,7 @@ class MainWindow(QMainWindow):
     def __init__(self, conn, parent=None):
         super().__init__(parent)
         self.conn = conn
-        self.setWindowTitle("建伟小说阅读器")
+        self.setWindowTitle("阅读器")
         self.resize(860, 620)
         self.setStyleSheet(STYLESHEET)
 
@@ -92,13 +92,13 @@ class MainWindow(QMainWindow):
     def open_book(self, book_id):
         self.reader.load_book(book_id)
         book = repo.get_book(self.conn, book_id)
-        self.setWindowTitle(f"建伟小说阅读器 — {book['title']}")
+        self.setWindowTitle(f"阅读器 — {book['title']}")
         self.stack.setCurrentWidget(self.reader)
 
     # ---------- 书架操作 ----------
 
     def refresh_shelf(self):
-        self.setWindowTitle("建伟小说阅读器")
+        self.setWindowTitle("阅读器")
         self.shelf.refresh(repo.list_books(self.conn))
 
     def import_book(self):

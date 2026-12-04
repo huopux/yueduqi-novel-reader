@@ -25,7 +25,7 @@ def lan_ip():
 
 
 def main():
-    parser = argparse.ArgumentParser(description="建伟小说阅读器 Web 版")
+    parser = argparse.ArgumentParser(description="阅读器 Web 版")
     parser.add_argument("--lan", action="store_true",
                         help="绑定 0.0.0.0，允许手机等局域网设备访问")
     parser.add_argument("--port", type=int, default=8000)

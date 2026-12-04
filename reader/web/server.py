@@ -32,7 +32,7 @@ class ProgressIn(BaseModel):
 
 def create_app(db_path=None):
     """应用工厂：测试传临时数据库路径，运行时用默认路径。"""
-    app = FastAPI(title="建伟小说阅读器 Web 版")
+    app = FastAPI(title="阅读器 Web 版")
     conn = connect(db_path, check_same_thread=False)
     lock = threading.Lock()  # sqlite 连接串行化，接口在多线程下也安全
 
